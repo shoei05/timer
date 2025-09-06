@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>デジタル時計 - 開始時間設定</title>
+    
+    <!-- ファビコン設定 -->
+    <link rel="icon" href="./icon.png" type="image/png">
+    
+    <!-- iPhoneホーム画面用アイコン設定 -->
+    <link rel="apple-touch-icon" href="./icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="デジタル時計">
+    
+    <!-- その他のモバイルデバイス用設定 -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#f5f5f5">
+    <link rel="manifest" href="./site.webmanifest">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html, body {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+        }
+        
+        body {
+            background: #f5f5f5;
+            font-family: 'BIZ UDPGothic', 'UD デジタル 教科書体 N-R', 'Hiragino Sans', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 1s ease;
+        }
+        
+        body.time-reached {
+            background-color: #c5487b;
+        }
+        
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            padding: 2rem;
+            text-align: center;
+        }
+        
+        .time-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 5vh;
+            flex-wrap: wrap;
+            position: relative;
+        }
+        
+        .time-display {
+            font-size: 8vw;
+            font-weight: normal;
+            color: #333;
+            white-space: nowrap;
+            padding: 10px;
+            border: 1px dashed transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease, color 1s ease;
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .time-reached .time-display {
+            color: white;
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .time-display:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+            border-color: #ccc;
+        }
+        
+        .time-reached .time-display:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .start-text {
+            font-size: 8vw;
+            font-weight: normal;
+            color: #333;
+            white-space: nowrap;
+            padding: 10px;
+            border: 1px dashed transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: none;
+            width: 100%;
+            max-width: 600px;
+        }
+        
+        .start-text.editing {
+            display: inline-block;
+            background-color: white;
+            border: 1px solid #aaa;
+            outline: none;
+            min-width: 200px;
+        }
+        
+        .suffix-select {
+            font-size: 8vw;
+            font-family: 'BIZ UDPGothic', 'UD デジタル 教科書体 N-R', 'Hiragino Sans', sans-serif;
+            padding: 10px;
+            margin-left: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            background-color: white;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url("data:image/svg+xml;utf8,<svg fill='black' height='24' viewBox='0 0 24 24' width='24' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/><path d='M0 0h24v24H0z' fill='none'/></svg>");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            padding-right: 30px;
+            display: none;
+            min-width: 200px;
+        }
+        
+        .editing-mode .start-text,
+        .editing-mode .suffix-select {
+            display: inline-block;
+        }
+        
+        .editing-mode .time-display {
+            display: none;
+        }
+        
+        .clock-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+        
+        .digital-clock {
+            font-size: 15vw;
+            font-weight: bold;
+            color: #333;
+            font-family: 'BIZ UDPGothic', 'UD デジタル 教科書体 N-R', monospace;
+            text-align: center;
+            width: 100%;
+            transition: color 1s ease;
+        }
+        
+        .time-reached .digital-clock {
+            color: white;
+        }
+        
+        .date-display {
+            font-size: 4vw;
+            color: #666;
+            margin-top: 3vh;
+            text-align: center;
+            width: 100%;
+            transition: color 1s ease;
+        }
+        
+        .time-reached .date-display {
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        @media (max-width: 768px) {
+            .start-text {
+                font-size: 10vw;
+                margin-bottom: 2vh;
+                max-width: 100%;
+            }
+            
+            .time-display {
+                font-size: 10vw;
+                max-width: 100%;
+            }
+            
+            .suffix-select {
+                font-size: 10vw;
+                margin-top: 2vh;
+                margin-left: 0;
+                width: 100%;
+            }
+            
+            .time-container {
+                flex-direction: column;
+                margin-bottom: 8vh;
+                width: 100%;
+            }
+            
+            .digital-clock {
+                font-size: 18vw;
+            }
+            
+            .date-display {
+                font-size: 5vw;
+            }
+        }
+        
+        @media (min-width: 1200px) {
+            .time-display {
+                font-size: 5rem;
+            }
+            
+            .start-text {
+                font-size: 5rem;
+            }
+            
+            .suffix-select {
+                font-size: 5rem;
+            }
+            
+            .digital-clock {
+                font-size: 10rem;
+            }
+            
+            .date-display {
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="time-container" id="time-container">
+            <div class="time-display" id="time-display">23時59分から開始</div>
+            <div class="start-text" id="start-text" contenteditable="true">23時59分</div>
+            <select class="suffix-select" id="suffix-select">
+                <option value="から開始">から開始</option>
+                <option value="まで">まで</option>
+            </select>
+        </div>
+        <div class="clock-container">
+            <div class="digital-clock" id="clock">00:00:00</div>
+            <div class="date-display" id="date"></div>
+        </div>
+    </div>
+
+    <script>
+        // 開始時間の設定
+        let targetHour = 23;
+        let targetMinute = 59;
+        let timeReached = false;
+        let suffix = "から開始";
+        
+        // 要素の取得
+        const body = document.body;
+        const timeContainer = document.getElementById('time-container');
+        const timeDisplay = document.getElementById('time-display');
+        const startText = document.getElementById('start-text');
+        const suffixSelect = document.getElementById('suffix-select');
+        
+        // 表示テキストをクリックしたときの処理
+        timeDisplay.addEventListener('click', function() {
+            // 編集モードに切り替え
+            timeContainer.classList.add('editing-mode');
+            
+            // 時間入力欄に現在の値をセット
+            const timeStr = `${targetHour.toString().padStart(2, '0')}:${targetMinute.toString().padStart(2, '0')}`;
+            startText.textContent = timeStr;
+            startText.classList.add('editing');
+            
+            // プルダウンの値を現在の接尾辞に合わせる
+            suffixSelect.value = suffix;
+            
+            // テキスト全選択
+            const selection = window.getSelection();
+            const range = document.createRange();
+            range.selectNodeContents(startText);
+            selection.removeAllRanges();
+            selection.addRange(range);
+            
+            // フォーカスを設定
+            startText.focus();
+        });
+        
+        startText.addEventListener('blur', function() {
+            // 時間が変更された場合のみ更新
+            if (this.classList.contains('editing')) {
+                updateStartTimeFromInput(this.textContent);
+            }
+        });
+        
+        startText.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                this.blur();
+                
+                // 編集モードを終了
+                finishEditing();
+            }
+        });
+        
+        suffixSelect.addEventListener('change', function() {
+            suffix = this.value;
+            
+            // 編集モードを終了
+            finishEditing();
+        });
+        
+        suffixSelect.addEventListener('blur', function() {
+            // 編集モードを終了
+            finishEditing();
+        });
+        
+        function finishEditing() {
+            // 編集モードを解除
+            timeContainer.classList.remove('editing-mode');
+            startText.classList.remove('editing');
+            
+            // 表示を更新
+            updateDisplayText();
+            
+            // 時間が変更されたので、状態をリセット
+            timeReached = false;
+            body.classList.remove('time-reached');
+            
+            // 現在時刻と比較して状態を更新
+            checkTimeStatus();
+        }
+        
+        function updateStartTimeFromInput(inputText) {
+            // 入力から時間を解析
+            let timeMatch = inputText.match(/(\d{1,2}):(\d{1,2})/);
+            
+            // HH:MM形式でない場合は、連続した数字として解析を試みる
+            if (!timeMatch) {
+                // 数字のみを抽出
+                const numericInput = inputText.replace(/[^\d]/g, '');
+                
+                // 3桁または4桁の数字の場合、時間と分に分割
+                if (numericInput.length >= 3 && numericInput.length <= 4) {
+                    const paddedInput = numericInput.padStart(4, '0');
+                    const hours = paddedInput.substring(0, 2);
+                    const minutes = paddedInput.substring(2, 4);
+                    timeMatch = [paddedInput, hours, minutes];
+                }
+            }
+            
+            if (timeMatch) {
+                targetHour = parseInt(timeMatch[1], 10);
+                targetMinute = parseInt(timeMatch[2], 10);
+                
+                if (isNaN(targetHour) || targetHour < 0 || targetHour > 24 || 
+                    isNaN(targetMinute) || targetMinute < 0 || targetMinute > 59 ||
+                    (targetHour === 24 && targetMinute > 0)) {
+                    // 無効な時間の場合はデフォルトに戻す
+                    targetHour = 23;
+                    targetMinute = 59;
+                }
+            }
+        }
+        
+        function updateDisplayText() {
+            // 表示テキストを更新（分を2桁で表示）
+            timeDisplay.textContent = `${targetHour}時${targetMinute.toString().padStart(2, '0')}分${suffix}`;
+        }
+        
+        function checkTimeStatus() {
+            // 現在時刻を取得して即座に比較
+            const now = new Date();
+            const japanTime = new Date(now.toLocaleString("en-US", {timeZone: "Asia/Tokyo"}));
+            const currentHour = japanTime.getHours();
+            const currentMinute = japanTime.getMinutes();
+            
+            // 24時は翌日の0時として扱う
+            let compareHour = targetHour;
+            if (compareHour === 24) compareHour = 0;
+            
+            // 設定時間に既に達しているかチェック
+            if (currentHour > compareHour || (currentHour === compareHour && currentMinute >= targetMinute)) {
+                body.classList.add('time-reached');
+                timeReached = true;
+            } else {
+                body.classList.remove('time-reached');
+                timeReached = false;
+            }
+        }
+        
+        function updateClock() {
+            const now = new Date();
+            
+            // 日本時間に変換 (UTC+9)
+            const japanTime = new Date(now.toLocaleString("en-US", {timeZone: "Asia/Tokyo"}));
+            
+            // 時間をフォーマット
+            const hours = japanTime.getHours().toString().padStart(2, '0');
+            const minutes = japanTime.getMinutes().toString().padStart(2, '0');
+            const seconds = japanTime.getSeconds().toString().padStart(2, '0');
+            
+            // 日付をフォーマット
+            const year = japanTime.getFullYear();
+            const month = (japanTime.getMonth() + 1).toString().padStart(2, '0');
+            const day = japanTime.getDate().toString().padStart(2, '0');
+            const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
+            const weekday = weekdays[japanTime.getDay()];
+            
+            // 表示を更新
+            document.getElementById('clock').textContent = `${hours}:${minutes}:${seconds}`;
+            document.getElementById('date').textContent = `${year}年${month}月${day}日 (${weekday})`;
+            
+            // 設定時間に達したかチェック
+            const currentHour = japanTime.getHours();
+            const currentMinute = japanTime.getMinutes();
+            
+            // 24時は翌日の0時として扱う
+            let compareHour = targetHour;
+            if (compareHour === 24) compareHour = 0;
+            
+            if (!timeReached && 
+                (currentHour > compareHour || 
+                (currentHour === compareHour && currentMinute >= targetMinute))) {
+                body.classList.add('time-reached');
+                timeReached = true;
+            }
+        }
+        
+        // 初回実行
+        updateDisplayText();
+        updateClock();
+        
+        // 1秒ごとに更新
+        setInterval(updateClock, 1000);
+    </script>
+</body>
+</html>
